@@ -7,5 +7,5 @@ target_include_directories(crayon
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
 )
-target_compile_features(crayon PUBLIC cxx_std_17)
+target_compile_features(crayon PUBLIC cxx_std_20)
 
