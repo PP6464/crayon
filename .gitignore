@@ -19,3 +19,4 @@ CMakeUserPresets.json
 .idea/
 cmake-build-*
 build/
+build-*/
