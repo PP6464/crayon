@@ -41,6 +41,10 @@ clean preset="debug":
 fresh preset="debug":
     cmake --preset "$1" --fresh
 
+# Format every .cpp/.hpp file in the source folders in place, using .clang-format
+format:
+    find include src tests benchmarks -type f \( -name '*.cpp' -o -name '*.hpp' \) -print0 | xargs -0 -r clang-format -i
+
 # Delete all build directories, including downloaded dependencies
 distclean:
     rm -rf build-debug build-release
