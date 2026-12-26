@@ -22,7 +22,7 @@ function(crayon_set_warnings target)
     endif()
 endfunction()
 
-add_library(crayon src/crayon.cpp)
+add_library(crayon src/batch_pool.cpp src/task_pool.cpp)
 add_library(crayon::crayon ALIAS crayon)
 
 crayon_set_warnings(crayon)

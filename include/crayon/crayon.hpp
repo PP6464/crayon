@@ -1,8 +1,8 @@
 #ifndef CRAYON_H
 #define CRAYON_H
 
-namespace crayon {
-
-}
+#include <crayon/batch_pool.hpp>
+#include <crayon/task_pool.hpp>
+#include <crayon/detail/constants.hpp>
 
 #endif // CRAYON_H
