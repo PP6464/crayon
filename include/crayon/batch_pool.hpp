@@ -3,24 +3,27 @@
 
 #include <crayon/detail/concepts.hpp>
 #include <crayon/detail/constants.hpp>
+#include <crayon/detail/executor.hpp>
 #include <cstddef>
 #include <ranges>
 #include <type_traits>
 #include <vector>
 
 namespace crayon {
+    /// Represents a thread pool that executes functions across batches of
+    /// arguments.
     class BatchPool {
     private:
-        unsigned int n_threads;
+        detail::Executor executor;
 
     public:
         /// Constructs a new batch pool with `n` threads.
         /// Requires `n` > 0, otherwise throws `std::invalid_argument`.
-        explicit BatchPool(unsigned int n);
+        explicit BatchPool(unsigned int n) : executor(n) {};
 
-        /// Constructs a new batch pool with
-        /// `std::thread::hardware_concurrency()` threads, defaulting to
-        /// `crayon::detail::FALLBACK_THREADS` otherwise.
+        /// Constructs a new batch pool
+        /// with `std::thread::hardware_concurrency()` threads,
+        /// defaulting to `crayon::detail::FALLBACK_THREADS` otherwise.
         BatchPool() : BatchPool(detail::default_threads()) {};
 
         /// Iterates through `args` and calls `fn` on each argument in args.
@@ -55,7 +58,7 @@ namespace crayon {
         /// executing a job.
         ~BatchPool();
 
-        // The workers point back at the pool, so it must never change address.
+        // This holds an executor which cannot be moved or copied.
         BatchPool(const BatchPool &) = delete;
         BatchPool &operator=(const BatchPool &) = delete;
         BatchPool(BatchPool &&) = delete;

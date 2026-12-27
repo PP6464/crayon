@@ -3,22 +3,24 @@
 
 #include <concepts>
 #include <crayon/detail/constants.hpp>
+#include <crayon/detail/executor.hpp>
 #include <future>
 #include <type_traits>
 
 namespace crayon {
+    /// Represents a thread pool that completes different tasks simultaneously.
     class TaskPool {
     private:
-        unsigned int n_threads;
+        detail::Executor executor;
 
     public:
         /// Constructs a new task pool with `n` threads.
         /// Requires `n` > 0, otherwise throws `std::invalid_argument`.
-        explicit TaskPool(unsigned int n);
+        explicit TaskPool(unsigned int n) : executor(n) {};
 
-        /// Constructs a new task pool with
-        /// `std::thread::hardware_concurrency()` threads, defaulting to
-        /// `crayon::detail::FALLBACK_THREADS` otherwise.
+        /// Constructs a new task pool
+        /// with `std::thread::hardware_concurrency()` threads,
+        /// defaulting to `crayon::detail::FALLBACK_THREADS` otherwise.
         TaskPool() : TaskPool(detail::default_threads()) {};
 
         /// Submits a new task `fn` to the pool, and calls it with `args`.
@@ -37,7 +39,7 @@ namespace crayon {
         /// complete.
         ~TaskPool();
 
-        // The workers point back at the pool, so it must never change address.
+        // This holds an executor which cannot be moved or copied.
         TaskPool(const TaskPool &) = delete;
         TaskPool &operator=(const TaskPool &) = delete;
         TaskPool(TaskPool &&) = delete;
