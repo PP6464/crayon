@@ -13,7 +13,7 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(crayon_tests
-    crayon_test.cpp
+    positive_thread_count.cpp
 )
 target_link_libraries(crayon_tests PRIVATE crayon::crayon GTest::gtest_main)
 crayon_set_warnings(crayon_tests)

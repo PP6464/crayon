@@ -8,4 +8,6 @@ namespace crayon::detail {
                 "Number of threads must be greater than 0");
         }
     }
+
+    Executor::~Executor() = default;
 } // namespace crayon::detail
