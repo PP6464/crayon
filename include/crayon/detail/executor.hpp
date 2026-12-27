@@ -3,12 +3,19 @@
 
 #include <crayon/detail/constants.hpp>
 #include <crayon/detail/task.hpp>
+#include <cstddef>
 #include <span>
+#include <thread>
+#include <vector>
 
 namespace crayon::detail {
     class Executor {
     private:
         unsigned int n_threads;
+        std::vector<std::thread> threads;
+
+        /// Does the work of task `index`.
+        void worker_loop(std::size_t index);
 
     public:
         /// Constructs a new executor with `n` threads.
