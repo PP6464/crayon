@@ -1,9 +1,9 @@
 #include <crayon/detail/executor.hpp>
-#include <stdexcept>
 #include <iostream>
+#include <stdexcept>
 
 namespace crayon::detail {
-    Executor::Executor(unsigned int n) : n_threads(n) {
+    Executor::Executor(unsigned int n) : n_threads(n), worker_deques(n) {
         if (n == 0) {
             throw std::invalid_argument(
                 "Number of threads must be greater than 0");
@@ -19,5 +19,9 @@ namespace crayon::detail {
         std::cout << index << "\n";
     }
 
-    Executor::~Executor() = default;
+    Executor::~Executor() {
+        for (auto &thread : threads) {
+            thread.join();
+        }
+    };
 } // namespace crayon::detail

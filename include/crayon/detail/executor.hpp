@@ -3,6 +3,7 @@
 
 #include <crayon/detail/constants.hpp>
 #include <crayon/detail/task.hpp>
+#include <crayon/detail/worker_deque.hpp>
 #include <cstddef>
 #include <span>
 #include <thread>
@@ -13,6 +14,7 @@ namespace crayon::detail {
     private:
         unsigned int n_threads;
         std::vector<std::thread> threads;
+        std::vector<WorkerDeque> worker_deques;
 
         /// Does the work of task `index`.
         void worker_loop(std::size_t index);

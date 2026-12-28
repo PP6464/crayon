@@ -15,6 +15,7 @@ FetchContent_MakeAvailable(benchmark)
 
 add_executable(crayon_benchmarks
     crayon_benchmark.cpp
+    worker_deque.cpp
 )
 target_link_libraries(crayon_benchmarks PRIVATE crayon::crayon benchmark::benchmark_main)
 crayon_set_warnings(crayon_benchmarks)
