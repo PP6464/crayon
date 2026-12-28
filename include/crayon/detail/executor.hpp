@@ -1,6 +1,7 @@
 #ifndef CRAYON_EXECUTOR_H
 #define CRAYON_EXECUTOR_H
 
+#include <atomic>
 #include <crayon/detail/constants.hpp>
 #include <crayon/detail/task.hpp>
 #include <crayon/detail/worker_deque.hpp>
@@ -15,6 +16,12 @@ namespace crayon::detail {
         unsigned int n_threads;
         std::vector<std::thread> threads;
         std::vector<WorkerDeque> worker_deques;
+      
+        // Currently using round-robin to decide the next queue to post to.
+        std::atomic<unsigned int> deque_idx {0};
+
+        /// Advances the deque index and returns the old value.
+        unsigned int advance_deque_idx();
 
         /// Does the work of task `index`.
         void worker_loop(std::size_t index);

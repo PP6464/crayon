@@ -3,7 +3,7 @@
 #
 # Extra arguments are passed straight through, e.g.
 #   just test -R Crayon
-#   just bench --benchmark_filter=BM_Placeholder
+#   just bench --benchmark_filter=BM_Executor
 
 # Pass recipe arguments to the shell as "$@", so quoting is preserved.
 set positional-arguments

@@ -30,7 +30,11 @@ namespace {
     }
 } // namespace
 
-// --- Empty deque ---
+/*
+-------------------------------------------------
+* Empty deque
+-------------------------------------------------
+*/
 
 TEST(WorkerDeque, PopFromEmptyReturnsNullopt) {
     WorkerDeque deque;
@@ -48,7 +52,11 @@ TEST(WorkerDeque, EmptyDequeIsEmptyAndSizeZero) {
     EXPECT_EQ(deque.size(), 0u);
 }
 
-// --- Size and emptiness ---
+/*
+-------------------------------------------------
+* Size and emptiness
+-------------------------------------------------
+*/
 
 TEST(WorkerDeque, PushAddsASingleTask) {
     WorkerDeque deque;
@@ -102,7 +110,11 @@ TEST(WorkerDeque, DrainedDequeIsEmptyAgain) {
     EXPECT_EQ(deque.steal(), std::nullopt);
 }
 
-// --- Which end each operation uses ---
+/*
+-------------------------------------------------
+* Which end each operation uses
+-------------------------------------------------
+*/
 
 TEST(WorkerDeque, PopTakesFromTheBack) {
     std::vector<int> log;
@@ -176,7 +188,11 @@ TEST(WorkerDeque, PushBatchAppendsAfterExistingTasks) {
     EXPECT_EQ(log, (std::vector<int>{0, 1, 2, 3}));
 }
 
-// --- Ownership ---
+/*
+-------------------------------------------------
+* Ownership
+-------------------------------------------------
+*/
 
 TEST(WorkerDeque, PushBatchMovesTasksOutOfTheInput) {
     WorkerDeque deque;
@@ -205,7 +221,11 @@ TEST(WorkerDeque, ReturnedTaskIsTheOnePushed) {
     EXPECT_EQ(calls, 1);
 }
 
-// --- Concurrency ---
+/*
+-------------------------------------------------
+* Concurrency
+-------------------------------------------------
+*/
 
 // The owner pushes and pops at the back while thieves steal from the front.
 // Every task must come out of the deque exactly once: none lost, none run

@@ -16,21 +16,18 @@ using crayon::detail::WorkerDeque;
 namespace {
     // Every benchmark builds a fresh Task per push, since a Task can only be
     // moved into the deque once. That puts one small heap allocation in each
-    // timed iteration; BM_TaskConstruction measures it on its own so it can be
-    // subtracted from the others.
+    // timed iteration; BM_TaskConstruction in task.cpp measures it on its own
+    // so it can be subtracted from these.
     Task make_task() {
         return Task([] {});
     }
 } // namespace
 
-// Baseline: the cost of building and destroying one Task, with no deque.
-static void BM_TaskConstruction(benchmark::State &state) {
-    for (auto _ : state) {
-        Task t = make_task();
-        benchmark::DoNotOptimize(t);
-    }
-}
-BENCHMARK(BM_TaskConstruction);
+/*
+-------------------------------------------------
+* One thread
+-------------------------------------------------
+*/
 
 // Owner's fast path, uncontended: push one task and pop it straight back.
 static void BM_WorkerDeque_PushPop(benchmark::State &state) {
@@ -103,6 +100,12 @@ static void BM_WorkerDeque_PushBatch(benchmark::State &state) {
 }
 BENCHMARK(BM_WorkerDeque_PushBatch)->RangeMultiplier(8)->Range(8, 4096);
 
+/*
+-------------------------------------------------
+* One deque shared by every thread
+-------------------------------------------------
+*/
+
 // One deque shared by every benchmark thread. Thread 0 plays the owner and
 // pushes then pops; the other threads are thieves that push then steal. Each
 // thread adds one task and removes at most one per iteration, so the deque
@@ -128,8 +131,12 @@ static void BM_WorkerDeque_Contended(benchmark::State &state) {
 }
 BENCHMARK(BM_WorkerDeque_Contended)->ThreadRange(1, 8)->UseRealTime();
 
-// --- Many deques, one per thread, as in the executor ---
-//
+/*
+-------------------------------------------------
+* One deque per thread, as in the executor
+-------------------------------------------------
+*/
+
 // BM_WorkerDeque_Contended above is the worst case: every thread fights over
 // one mutex. In a work-stealing pool each worker owns its own deque, so the
 // benchmarks below give each benchmark thread one deque and measure how much
