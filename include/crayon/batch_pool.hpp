@@ -47,12 +47,9 @@ namespace crayon {
         /// simultaneously from many threads.
         template <typename R, typename F>
             requires detail::ElementwiseFn<F, R> &&
-                     (!std::is_void_v<std::invoke_result_t<
-                          F &, std::ranges::range_reference_t<R>>>)
-        [[nodiscard]] auto parallel_transform(R &&args, F &&fn,
-                                              std::size_t chunk_size = 0)
-            -> std::vector<std::remove_cvref_t<
-                std::invoke_result_t<F &, std::ranges::range_reference_t<R>>>>;
+                     (!std::is_void_v<std::invoke_result_t<F &, std::ranges::range_reference_t<R>>>)
+        [[nodiscard]] auto parallel_transform(R &&args, F &&fn, std::size_t chunk_size = 0)
+            -> std::vector<std::remove_cvref_t<std::invoke_result_t<F &, std::ranges::range_reference_t<R>>>>;
 
         /// Destroys the batch pool. Should not be called whilst the pool is
         /// executing a job.

@@ -155,8 +155,7 @@ namespace {
 
     /// Picks a deque other than `self` at random, the way a thief picks a
     /// victim. With only one thread there is no other, so it returns `self`.
-    std::size_t random_victim(std::size_t self, std::size_t n_threads,
-                              std::minstd_rand &rng) {
+    std::size_t random_victim(std::size_t self, std::size_t n_threads, std::minstd_rand &rng) {
         if (n_threads == 1) {
             return self;
         }
@@ -186,8 +185,7 @@ static void BM_WorkerDeques_StealOnly(benchmark::State &state) {
 
     for (auto _ : state) {
         deques[self].push(make_task());
-        std::optional<Task> t =
-            deques[random_victim(self, n_threads, rng)].steal();
+        std::optional<Task> t = deques[random_victim(self, n_threads, rng)].steal();
         benchmark::DoNotOptimize(t);
     }
     state.SetItemsProcessed(state.iterations());
@@ -196,9 +194,7 @@ static void BM_WorkerDeques_StealOnly(benchmark::State &state) {
         drain_deques(n_threads);
     }
 }
-BENCHMARK(BM_WorkerDeques_StealOnly)
-    ->ThreadRange(1, max_threads)
-    ->UseRealTime();
+BENCHMARK(BM_WorkerDeques_StealOnly)->ThreadRange(1, max_threads)->UseRealTime();
 
 // The usual worker loop, with uneven work: even-numbered threads produce two
 // tasks per iteration and odd-numbered ones produce none. Every thread then
@@ -228,13 +224,10 @@ static void BM_WorkerDeques_PopOrSteal(benchmark::State &state) {
     state.SetItemsProcessed(state.iterations());
     // Summed over threads, then divided by total iterations: the share of
     // iterations that had to steal.
-    state.counters["steal_ratio"] = benchmark::Counter(
-        static_cast<double>(steals), benchmark::Counter::kAvgIterations);
+    state.counters["steal_ratio"] = benchmark::Counter(static_cast<double>(steals), benchmark::Counter::kAvgIterations);
 
     if (self == 0) {
         drain_deques(n_threads);
     }
 }
-BENCHMARK(BM_WorkerDeques_PopOrSteal)
-    ->ThreadRange(1, max_threads)
-    ->UseRealTime();
+BENCHMARK(BM_WorkerDeques_PopOrSteal)->ThreadRange(1, max_threads)->UseRealTime();

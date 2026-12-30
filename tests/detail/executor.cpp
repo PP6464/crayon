@@ -26,8 +26,7 @@ namespace {
     using RunCounts = std::vector<std::atomic<int>>;
 
     /// Makes `n` tasks which count their runs in `runs`, starting at `first`.
-    std::vector<Task> counting_tasks(RunCounts &runs, std::size_t first,
-                                     std::size_t n) {
+    std::vector<Task> counting_tasks(RunCounts &runs, std::size_t first, std::size_t n) {
         std::vector<Task> tasks;
         tasks.reserve(n);
         for (std::size_t i = first; i < first + n; ++i) {
@@ -92,9 +91,7 @@ TEST(Executor, PostRunsTheTaskOnAnotherThread) {
     std::thread::id task_thread;
     {
         Executor executor(1);
-        executor.post([&task_thread] {
-            task_thread = std::this_thread::get_id();
-        });
+        executor.post([&task_thread] { task_thread = std::this_thread::get_id(); });
     }
 
     EXPECT_NE(task_thread, std::thread::id{}) << "the task never ran";
@@ -109,8 +106,7 @@ TEST(Executor, PostDoesNotWaitForTheTask) {
     {
         Executor executor(1);
         executor.post([&, released = release.get_future()] {
-            released_in_time =
-                released.wait_for(timeout) == std::future_status::ready;
+            released_in_time = released.wait_for(timeout) == std::future_status::ready;
         });
         release.set_value();
     }
@@ -156,8 +152,7 @@ TEST(Executor, PostWakesIdleWorkers) {
 TEST(Executor, PostBatchRunsEveryTaskExactlyOnce) {
     for (unsigned int n_threads : {1u, 3u, 4u}) {
         for (std::size_t n_tasks : {0u, 1u, 3u, 4u, 8u, 10u, 1001u}) {
-            SCOPED_TRACE(testing::Message() << n_tasks << " tasks on "
-                                            << n_threads << " threads");
+            SCOPED_TRACE(testing::Message() << n_tasks << " tasks on " << n_threads << " threads");
             RunCounts runs(n_tasks);
             {
                 Executor executor(n_threads);
@@ -165,8 +160,7 @@ TEST(Executor, PostBatchRunsEveryTaskExactlyOnce) {
                 executor.post_batch(tasks);
             }
 
-            EXPECT_EQ(count_wrong(runs), 0)
-                << "tasks that did not run exactly once";
+            EXPECT_EQ(count_wrong(runs), 0) << "tasks that did not run exactly once";
         }
     }
 }
@@ -197,8 +191,7 @@ TEST(Executor, PostBatchWakesIdleWorkers) {
     executor.post_batch(tasks);
 
     for (auto &promise : ran) {
-        ASSERT_EQ(promise.get_future().wait_for(timeout),
-                  std::future_status::ready);
+        ASSERT_EQ(promise.get_future().wait_for(timeout), std::future_status::ready);
     }
 }
 
@@ -214,8 +207,7 @@ TEST(Executor, DestructorFinishesQueuedTasks) {
     RunCounts runs(50);
     {
         Executor executor(1);
-        executor.post(
-            [] { std::this_thread::sleep_for(std::chrono::milliseconds(50)); });
+        executor.post([] { std::this_thread::sleep_for(std::chrono::milliseconds(50)); });
         std::vector<Task> tasks = counting_tasks(runs, 0, runs.size());
         executor.post_batch(tasks);
     }
@@ -246,8 +238,7 @@ TEST(Executor, ConcurrentPostersRunEveryTaskExactlyOnce) {
             posters.emplace_back([&, p] {
                 for (std::size_t round = 0; round < n_rounds; ++round) {
                     std::size_t first = (p * n_rounds + round) * per_round;
-                    std::vector<Task> tasks =
-                        counting_tasks(runs, first, batch_size);
+                    std::vector<Task> tasks = counting_tasks(runs, first, batch_size);
                     executor.post_batch(tasks);
 
                     std::size_t last = first + batch_size;

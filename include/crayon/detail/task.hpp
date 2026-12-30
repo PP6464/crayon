@@ -40,12 +40,9 @@ namespace crayon::detail {
         Task() = default;
 
         template <typename F>
-            requires(!std::same_as<std::decay_t<F>, Task>) &&
-                    std::invocable<std::decay_t<F> &> &&
+            requires(!std::same_as<std::decay_t<F>, Task>) && std::invocable<std::decay_t<F> &> &&
                     std::constructible_from<std::decay_t<F>, F>
-        Task(F &&f)
-            : callable(std::make_unique<Model<std::decay_t<F>>>(
-                  std::forward<F>(f))) {}
+        Task(F &&f) : callable(std::make_unique<Model<std::decay_t<F>>>(std::forward<F>(f))) {}
 
         // The task should be movable
         Task(Task &&) noexcept = default;
@@ -60,8 +57,7 @@ namespace crayon::detail {
 
         // Call the task
         void operator()() {
-            assert(callable != nullptr &&
-                   "The task called should not be empty");
+            assert(callable != nullptr && "The task called should not be empty");
             callable->call();
         }
     };

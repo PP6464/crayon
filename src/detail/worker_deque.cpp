@@ -1,7 +1,7 @@
 #include <crayon/detail/worker_deque.hpp>
+#include <cstddef>
 #include <deque>
 #include <mutex>
-#include <cstddef>
 
 namespace crayon::detail {
     void WorkerDeque::push(Task new_task) {
@@ -12,9 +12,9 @@ namespace crayon::detail {
     void WorkerDeque::push_batch(std::span<Task> new_tasks) {
         std::lock_guard<std::mutex> lock(mutex);
 
-        for (auto &t: new_tasks) {
+        for (auto &t : new_tasks) {
             tasks.push_back(std::move(t));
-        } 
+        }
     }
 
     std::optional<Task> WorkerDeque::steal() {

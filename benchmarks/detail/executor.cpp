@@ -46,11 +46,9 @@ namespace {
     }
 
     /// Posts every task with calls to `post_batch` of up to `batch_size`.
-    void post_in_batches(Executor &executor, std::span<Task> tasks,
-                         std::size_t batch_size) {
+    void post_in_batches(Executor &executor, std::span<Task> tasks, std::size_t batch_size) {
         for (std::size_t i = 0; i < tasks.size(); i += batch_size) {
-            executor.post_batch(
-                tasks.subspan(i, std::min(batch_size, tasks.size() - i)));
+            executor.post_batch(tasks.subspan(i, std::min(batch_size, tasks.size() - i)));
         }
     }
 
@@ -60,9 +58,7 @@ namespace {
     ///
     /// The time is measured by hand (so needs `UseManualTime`), because
     /// making the tasks and starting the threads should not be counted.
-    template <typename PostAll>
-    void time_posting(benchmark::State &state, bool until_finished,
-                      PostAll post_all) {
+    template <typename PostAll> void time_posting(benchmark::State &state, bool until_finished, PostAll post_all) {
         std::vector<Task> tasks;
         tasks.reserve(n_tasks);
 
@@ -78,11 +74,9 @@ namespace {
             }
             const auto end = Clock::now();
 
-            state.SetIterationTime(
-                std::chrono::duration<double>(end - start).count());
+            state.SetIterationTime(std::chrono::duration<double>(end - start).count());
         }
-        state.SetItemsProcessed(state.iterations() *
-                                static_cast<std::int64_t>(n_tasks));
+        state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(n_tasks));
     }
 } // namespace
 
@@ -94,29 +88,20 @@ namespace {
 
 // Posts the tasks one at a time.
 static void BM_Executor_Post(benchmark::State &state) {
-    time_posting(state, false, [](Executor &executor, std::span<Task> tasks) {
-        post_each(executor, tasks);
-    });
+    time_posting(state, false, [](Executor &executor, std::span<Task> tasks) { post_each(executor, tasks); });
 }
-BENCHMARK(BM_Executor_Post)
-    ->Iterations(n_iterations)
-    ->UseManualTime();
+BENCHMARK(BM_Executor_Post)->Iterations(n_iterations)->UseManualTime();
 
 // Posts the same tasks in batches, where the argument is the batch size.
 // Compare items_per_second with BM_Executor_Post to see how large a batch
 // has to be before `post_batch` is worth it.
 static void BM_Executor_PostBatch(benchmark::State &state) {
     const auto batch_size = static_cast<std::size_t>(state.range(0));
-    time_posting(state, false,
-                 [batch_size](Executor &executor, std::span<Task> tasks) {
-                     post_in_batches(executor, tasks, batch_size);
-                 });
+    time_posting(state, false, [batch_size](Executor &executor, std::span<Task> tasks) {
+        post_in_batches(executor, tasks, batch_size);
+    });
 }
-BENCHMARK(BM_Executor_PostBatch)
-    ->RangeMultiplier(8)
-    ->Range(1, n_tasks)
-    ->Iterations(n_iterations)
-    ->UseManualTime();
+BENCHMARK(BM_Executor_PostBatch)->RangeMultiplier(8)->Range(1, n_tasks)->Iterations(n_iterations)->UseManualTime();
 
 /*
 -------------------------------------------------
@@ -128,22 +113,14 @@ BENCHMARK(BM_Executor_PostBatch)
 // They only mean something once the workers run the tasks they are given.
 
 static void BM_Executor_PostUntilFinished(benchmark::State &state) {
-    time_posting(state, true, [](Executor &executor, std::span<Task> tasks) {
-        post_each(executor, tasks);
-    });
+    time_posting(state, true, [](Executor &executor, std::span<Task> tasks) { post_each(executor, tasks); });
 }
-BENCHMARK(BM_Executor_PostUntilFinished)
-    ->Iterations(n_iterations)
-    ->UseManualTime();
+BENCHMARK(BM_Executor_PostUntilFinished)->Iterations(n_iterations)->UseManualTime();
 
 static void BM_Executor_PostBatchUntilFinished(benchmark::State &state) {
-    time_posting(state, true, [](Executor &executor, std::span<Task> tasks) {
-        executor.post_batch(tasks);
-    });
+    time_posting(state, true, [](Executor &executor, std::span<Task> tasks) { executor.post_batch(tasks); });
 }
-BENCHMARK(BM_Executor_PostBatchUntilFinished)
-    ->Iterations(n_iterations)
-    ->UseManualTime();
+BENCHMARK(BM_Executor_PostBatchUntilFinished)->Iterations(n_iterations)->UseManualTime();
 
 /*
 -------------------------------------------------
@@ -173,7 +150,4 @@ static void BM_Executor_ContendedPost(benchmark::State &state) {
     }
     state.SetItemsProcessed(state.iterations());
 }
-BENCHMARK(BM_Executor_ContendedPost)
-    ->ThreadRange(1, 8)
-    ->Iterations(200'000)
-    ->UseRealTime();
+BENCHMARK(BM_Executor_ContendedPost)->ThreadRange(1, 8)->Iterations(200'000)->UseRealTime();

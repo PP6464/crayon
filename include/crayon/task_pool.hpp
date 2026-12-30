@@ -32,8 +32,8 @@ namespace crayon {
         /// reference.
         template <typename F, typename... Args>
             requires std::invocable<std::decay_t<F>, std::decay_t<Args>...>
-        [[nodiscard]] auto submit(F &&fn, Args &&...args) -> std::future<
-            std::invoke_result_t<std::decay_t<F>, std::decay_t<Args>...>>;
+        [[nodiscard]] auto submit(F &&fn, Args &&...args)
+            -> std::future<std::invoke_result_t<std::decay_t<F>, std::decay_t<Args>...>>;
 
         /// Destroys the task pool. Blocks until all remaining tasks are
         /// complete.
