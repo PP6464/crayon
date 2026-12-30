@@ -2,6 +2,7 @@
 #define CRAYON_EXECUTOR_H
 
 #include <atomic>
+#include <condition_variable>
 #include <crayon/detail/constants.hpp>
 #include <crayon/detail/task.hpp>
 #include <crayon/detail/worker_deque.hpp>
@@ -16,15 +17,36 @@ namespace crayon::detail {
         unsigned int n_threads;
         std::vector<std::thread> threads;
         std::vector<WorkerDeque> worker_deques;
-      
+        std::atomic<bool> stopping{false};
+
+        /// Represents if there is any work left.
+        std::condition_variable work_cv;
+        /// Represents if the executor has no remaining work.
+        std::condition_variable done_cv;
+
+        /// This must be acquired before reading/writing to the executor's state.
+        std::mutex state_mutex;
+
         // Currently using round-robin to decide the next queue to post to.
-        std::atomic<unsigned int> deque_idx {0};
+
+        /// Stores which index to post the next task to.
+        std::atomic<std::size_t> deque_idx{0};
 
         /// Advances the deque index and returns the old value.
         unsigned int advance_deque_idx();
 
-        /// Does the work of task `index`.
+        /// Does the work of the worker `index`.
         void worker_loop(std::size_t index);
+
+        // The following fields are not atomic because they are protected by `state_mutex`.
+
+        /// Stores the remaining number of tasks across all workers.
+        std::size_t remaining = 0;
+        /// Stores the number of queued tasks across all workers.
+        /// Note `remaining` - `queued` == #tasks in progress.
+        std::size_t queued = 0;
+        /// Stores the number of sleeping threads.
+        std::size_t sleeping = 0;
 
     public:
         /// Constructs a new executor with `n` threads.
@@ -48,8 +70,11 @@ namespace crayon::detail {
         /// Elements are moved out of `tasks`, so are left empty in `tasks`.
         void post_batch(std::span<Task> tasks);
 
-        // The workers point back to the executor so it must never change
-        // address.
+        /// Waits for the executor to complete all its tasks.
+        /// This should not be called whilst the executor is being destroyed.
+        void wait_idle();
+
+        // The workers point back to the executor so it must never change address.
         Executor(const Executor &) = delete;
         Executor &operator=(const Executor &) = delete;
         Executor(Executor &&) = delete;

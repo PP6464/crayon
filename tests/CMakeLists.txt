@@ -23,6 +23,7 @@ target_link_libraries(crayon_tests PRIVATE crayon::crayon GTest::gtest_main)
 crayon_set_warnings(crayon_tests)
 
 # Registers each TEST() with CTest individually, by asking the built
-# executable for its test list.
+# executable for its test list. Each test fails after 60 seconds, so that a
+# deadlock or lost wake-up shows up as a failure instead of a hang.
 include(GoogleTest)
-gtest_discover_tests(crayon_tests)
+gtest_discover_tests(crayon_tests PROPERTIES TIMEOUT 60)
