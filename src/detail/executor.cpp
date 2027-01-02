@@ -8,6 +8,19 @@
 #include <stdexcept>
 #include <utility>
 
+namespace {
+    constexpr int SPIN_ITERATIONS = 64; // Number of iterations on which to only relax the CPU.
+    constexpr int YIELD_ITERATIONS = 64; // Number of iterations on which to yield the CPU.
+
+    inline void cpu_relax() noexcept {
+#if defined(__x86_64__) || defined(__i386__)
+        __builtin_ia32_pause();
+#elif defined(__aarch64__)
+        __asm__ __volatile__("yield");
+#endif
+    }
+} // namespace
+
 namespace crayon::detail {
     Executor::Executor(unsigned int n) : n_threads(n), worker_deques(n) {
         if (n == 0) {
@@ -30,6 +43,23 @@ namespace crayon::detail {
                 return cur;
             }
         }
+    }
+
+    bool Executor::spin_for_work() const {
+        for (int i = 0; i < SPIN_ITERATIONS + YIELD_ITERATIONS; ++i) {
+            if (stopping.load(std::memory_order_acquire)) {
+                return false; // let the normal path handle shutdown
+            }
+            if (queued.load(std::memory_order_acquire) > 0) {
+                return true;
+            }
+            if (i < SPIN_ITERATIONS) {
+                cpu_relax();
+            } else {
+                std::this_thread::yield();
+            }
+        }
+        return false;
     }
 
     void Executor::post(Task task) {
@@ -163,6 +193,10 @@ namespace crayon::detail {
             }
 
             // Wait for some work
+            if (spin_for_work()) {
+                continue; // There is most likely some work, so we can avoid waiting.
+            }
+
             std::unique_lock<std::mutex> lock(state_mutex);
             sleeping++; // This thread is about to sleep
             work_cv.wait(lock, [&] { return stopping || queued > 0; });

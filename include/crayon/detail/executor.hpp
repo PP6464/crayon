@@ -38,15 +38,17 @@ namespace crayon::detail {
         /// Does the work of the worker `index`.
         void worker_loop(std::size_t index);
 
-        // The following fields are not atomic because they are protected by `state_mutex`.
-
         /// Stores the remaining number of tasks across all workers.
         std::size_t remaining = 0;
         /// Stores the number of queued tasks across all workers.
         /// Note `remaining` - `queued` == #tasks in progress.
-        std::size_t queued = 0;
+        std::atomic<std::size_t> queued{0};
         /// Stores the number of sleeping threads.
         std::size_t sleeping = 0;
+
+        /// Spins briefly and returns a hint of if there is work available.
+        /// This helps avoiding repeated sleeping if work is being posted repeatedly.
+        bool spin_for_work() const;
 
     public:
         /// Constructs a new executor with `n` threads.
