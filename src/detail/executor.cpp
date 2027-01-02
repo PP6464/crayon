@@ -143,6 +143,10 @@ namespace crayon::detail {
                 }
 
                 task.value()();
+                // Destroy the task now, so its captures are released straight away rather than
+                // when this worker next wakes. Doing this before decrementing `remaining` also
+                // means that `wait_idle()` only returns once every task's captures are gone.
+                task.reset();
 
                 // Now decrement `remaining` and notify `done_cv` if we are done.
                 bool done = false;
