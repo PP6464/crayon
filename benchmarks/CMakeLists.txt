@@ -15,6 +15,8 @@ FetchContent_MakeAvailable(benchmark)
 
 add_executable(crayon_benchmarks
     batch_pool.cpp
+    shared_executor.cpp
+    task_pool.cpp
     detail/executor.cpp
     detail/task.cpp
     detail/worker_deque.cpp
