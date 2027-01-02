@@ -76,6 +76,4 @@ namespace crayon {
             std::rethrow_exception(state.first_exception);
         }
     }
-
-    BatchPool::~BatchPool() = default;
 } // namespace crayon

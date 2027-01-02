@@ -137,10 +137,6 @@ namespace crayon {
             }
         }
 
-        /// Destroys the batch pool. Should not be called whilst the pool is
-        /// executing a job.
-        ~BatchPool();
-
         /// This cannot be copied as copying is ambiguous.
         BatchPool(const BatchPool &) = delete;
         /// This cannot be copied as copying is ambiguous.
