@@ -33,6 +33,10 @@ test-release *args: (build "release")
 bench *args: (build "release")
     ./build-release/benchmarks/crayon_benchmarks "$@"
 
+# Build and run one example in the debug build, e.g. `just example task_pool`
+example name *args: (build "debug")
+    name="$1"; shift; ./build-debug/examples/crayon_example_"$name" "$@"
+
 # Delete a preset's build outputs, keeping its configuration (debug or release)
 clean preset="debug":
     cmake --build --preset "$1" --target clean
@@ -43,7 +47,7 @@ fresh preset="debug":
 
 # Format every .cpp/.hpp file in the source folders in place, using .clang-format
 format:
-    find include src tests benchmarks -type f \( -name '*.cpp' -o -name '*.hpp' \) -print0 | xargs -0 -r clang-format -i
+    find include src tests benchmarks examples -type f \( -name '*.cpp' -o -name '*.hpp' \) -print0 | xargs -0 -r clang-format -i
 
 # Delete all build directories, including downloaded dependencies
 distclean:

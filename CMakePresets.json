@@ -15,18 +15,20 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CRAYON_BUILD_TESTS": "ON",
-        "CRAYON_BUILD_BENCHMARKS": "ON"
+        "CRAYON_BUILD_BENCHMARKS": "ON",
+        "CRAYON_BUILD_EXAMPLES": "ON"
       }
     },
     {
       "name": "release",
       "displayName": "Release",
-      "description": "Optimized build, with tests and benchmarks",
+      "description": "Optimized build, with tests, benchmarks and examples",
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CRAYON_BUILD_TESTS": "ON",
-        "CRAYON_BUILD_BENCHMARKS": "ON"
+        "CRAYON_BUILD_BENCHMARKS": "ON",
+        "CRAYON_BUILD_EXAMPLES": "ON"
       }
     }
   ],

@@ -6,9 +6,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(CRAYON_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(CRAYON_BUILD_TESTS "Build crayon's tests" ${PROJECT_IS_TOP_LEVEL})
 option(CRAYON_BUILD_BENCHMARKS "Build crayon's benchmarks" ${PROJECT_IS_TOP_LEVEL})
+option(CRAYON_BUILD_EXAMPLES "Build crayon's examples" ${PROJECT_IS_TOP_LEVEL})
 
 # Applies crayon's warning policy to one of its own targets (library, tests,
-# benchmarks). PRIVATE, so it never reaches targets that link against crayon.
+# benchmarks, examples). PRIVATE, so it never reaches targets that link against crayon.
 function(crayon_set_warnings target)
     target_compile_options(${target} PRIVATE
         $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
@@ -43,4 +44,10 @@ endif()
 
 if(CRAYON_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
+endif()
+
+# After the tests, so that enable_testing() has run and the examples can be
+# registered with CTest.
+if(CRAYON_BUILD_EXAMPLES)
+    add_subdirectory(examples)
 endif()
