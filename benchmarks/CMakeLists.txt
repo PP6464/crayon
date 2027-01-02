@@ -14,6 +14,7 @@ set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(benchmark)
 
 add_executable(crayon_benchmarks
+    batch_pool.cpp
     detail/executor.cpp
     detail/task.cpp
     detail/worker_deque.cpp

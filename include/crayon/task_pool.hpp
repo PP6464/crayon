@@ -5,18 +5,25 @@
 #include <crayon/detail/constants.hpp>
 #include <crayon/detail/executor.hpp>
 #include <future>
+#include <memory>
 #include <type_traits>
 
 namespace crayon {
     /// Represents a thread pool that completes different tasks simultaneously.
     class TaskPool {
     private:
-        detail::Executor executor;
+        std::shared_ptr<detail::Executor> executor_ptr;
 
     public:
         /// Constructs a new task pool with `n` threads.
         /// Requires `n` > 0, otherwise throws `std::invalid_argument`.
-        explicit TaskPool(unsigned int n) : executor(n) {};
+        explicit TaskPool(unsigned int n) : executor_ptr(std::make_shared<detail::Executor>(n)) {};
+
+        /// Constructs a new task pool that shares the given executor.
+        explicit TaskPool(std::shared_ptr<detail::Executor> executor) : executor_ptr(std::move(executor)) {};
+
+        /// Returns a shared pointer to the underlying executor, so that it can be shared with another pool.
+        std::shared_ptr<detail::Executor> executor() const noexcept;
 
         /// Constructs a new task pool
         /// with `std::thread::hardware_concurrency()` threads,
@@ -39,11 +46,13 @@ namespace crayon {
         /// complete.
         ~TaskPool();
 
-        // This holds an executor which cannot be moved or copied.
+        /// This cannot be copied as copying is ambiguous. 
         TaskPool(const TaskPool &) = delete;
+        /// This cannot be copied as copying is ambiguous.
         TaskPool &operator=(const TaskPool &) = delete;
-        TaskPool(TaskPool &&) = delete;
-        TaskPool &operator=(TaskPool &&) = delete;
+
+        TaskPool(TaskPool &&) noexcept = default;
+        TaskPool &operator=(TaskPool &&) noexcept = default;
     };
 } // namespace crayon
 

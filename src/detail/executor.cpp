@@ -2,6 +2,7 @@
 #include <atomic>
 #include <cassert>
 #include <crayon/detail/executor.hpp>
+#include <cstddef>
 #include <mutex>
 #include <optional>
 #include <stdexcept>
@@ -191,4 +192,6 @@ namespace crayon::detail {
             thread.join();
         }
     };
+
+    std::size_t Executor::thread_count() const noexcept { return static_cast<std::size_t>(n_threads); }
 } // namespace crayon::detail

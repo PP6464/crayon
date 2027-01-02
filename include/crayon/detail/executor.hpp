@@ -74,6 +74,9 @@ namespace crayon::detail {
         /// This should not be called whilst the executor is being destroyed.
         void wait_idle();
 
+        /// Returns the number of threads this executor uses.
+        std::size_t thread_count() const noexcept;
+
         // The workers point back to the executor so it must never change address.
         Executor(const Executor &) = delete;
         Executor &operator=(const Executor &) = delete;
